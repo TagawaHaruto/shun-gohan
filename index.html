@@ -1,0 +1,546 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="旬ごはん">
+<meta name="theme-color" content="#ffffff">
+<title>旬ごはん</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;700&display=swap" rel="stylesheet">
+<style>
+/* デジタル庁デザインシステム（DADS）のトークン値を参考にした配色 */
+:root{
+  --blue:#0017c1;--blue-hover:#00118f;--blue-active:#000060;--blue-50:#e8f1fe;--on-blue:#fff;
+  --green:#197a4b;--green-50:#e6f5ec;--green-text:#115a36;
+  --text:#1a1a1a;--text-sub:#4d4d4d;--border:#767676;--divider:#cccccc;
+  --bg:#fff;--bg-sub:#f2f2f2;--card:#fff;--star:#a58000;
+}
+@media (prefers-color-scheme:dark){:root{
+  --blue:#9db7f9;--blue-hover:#c5d7fb;--blue-active:#d9e6ff;--blue-50:#000071;--on-blue:#000060;
+  --green:#71c598;--green-50:#08351f;--green-text:#c2e5d1;
+  --text:#f2f2f2;--text-sub:#cccccc;--border:#949494;--divider:#4d4d4d;
+  --bg:#1a1a1a;--bg-sub:#333333;--card:#262626;--star:#ffd43d;
+}}
+*{box-sizing:border-box}
+body{margin:0;font-family:"Noto Sans JP",system-ui,-apple-system,"Hiragino Sans",sans-serif;font-size:16px;line-height:1.7;letter-spacing:.02em;background:var(--bg);color:var(--text)}
+:focus-visible{outline:4px solid #000;outline-offset:2px;box-shadow:0 0 0 2px #ffd43d}
+button{font:inherit;letter-spacing:inherit;cursor:pointer}
+header{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--divider);display:flex;justify-content:space-between;align-items:center;padding:8px 16px;padding-top:max(8px,env(safe-area-inset-top))}
+h1{font-size:1.25rem;margin:0;color:var(--blue);line-height:1.4}
+h1 small{display:block;font-size:.75rem;color:var(--text-sub);font-weight:400}
+.month{display:flex;align-items:center;gap:8px;font-weight:700;font-size:1.125rem}
+.month button{width:44px;height:44px;border:1px solid var(--border);border-radius:8px;background:var(--card);color:var(--blue);font-size:1.25rem;line-height:1}
+.month button:hover{background:var(--blue-50)}
+main{padding:8px 16px 64px;max-width:640px;margin:auto}
+section{padding:24px 0;border-bottom:1px solid var(--divider)}
+section:last-child{border-bottom:0}
+h2{font-size:1.125rem;margin:0 0 8px;line-height:1.5}
+.label{display:block;font-weight:700;margin-bottom:8px}
+.legend,.meta{font-size:.875rem;color:var(--text-sub)}
+.legend{margin:0 0 8px}
+.cat{font-size:.875rem;font-weight:700;margin:16px 0 8px}
+input[type=search]{width:100%;min-height:48px;font-size:16px;padding:8px 16px;border:1px solid var(--border);border-radius:8px;background:var(--card);color:var(--text)}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{min-height:44px;border:1px solid var(--border);background:var(--card);color:var(--text);border-radius:8px;padding:0 14px;font-size:.9375rem}
+.chip:hover{background:var(--bg-sub)}
+.chip.peak{border:2px solid var(--green)}
+.chip.peak::after{content:"●";color:var(--green);font-size:.625rem;margin-left:6px;vertical-align:middle}
+.chip.on{background:var(--blue);color:var(--on-blue);border-color:var(--blue)}
+.chip.on::before{content:"✓ "}
+.chip.on.peak::after{color:var(--on-blue)}
+.btn-primary{width:100%;min-height:52px;margin-top:16px;border:0;border-radius:8px;background:var(--blue);color:var(--on-blue);font-weight:700;font-size:1rem}
+.btn-primary:hover{background:var(--blue-hover);text-decoration:underline}
+.btn-primary:active{background:var(--blue-active)}
+.card{background:var(--card);border:1px solid var(--divider);border-radius:12px;padding:16px;margin:12px 0}
+.card.pick{border:2px solid var(--blue)}
+.card.pick::before{content:"おまかせの1品";display:block;font-size:.8125rem;font-weight:700;color:var(--blue);margin-bottom:4px}
+.card h3{margin:0;font-size:1.125rem;line-height:1.5;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.badges{margin-top:6px}
+.badge{display:inline-block;font-size:.8125rem;line-height:1.5;padding:1px 8px;border-radius:4px;margin:4px 4px 0 0;border:1px solid var(--blue);color:var(--blue);background:var(--blue-50)}
+.badge.plain{border-color:var(--border);color:var(--text);background:var(--card)}
+.tags{margin-top:6px}
+.tag{display:inline-block;font-size:.8125rem;line-height:1.5;padding:1px 8px;border-radius:4px;margin:4px 4px 0 0;background:var(--bg-sub);color:var(--text)}
+.tag.peak{background:var(--green);color:var(--card)}
+.tag.season{background:var(--green-50);color:var(--green-text);box-shadow:inset 0 0 0 1px var(--green)}
+.links{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.links a{display:inline-flex;align-items:center;min-height:44px;font-size:.875rem;padding:0 12px;border-radius:8px;border:1px solid var(--blue);color:var(--blue);background:var(--card);text-decoration:underline;text-underline-offset:3px}
+.links a:hover{background:var(--blue-50);text-decoration-thickness:2px}
+.fav{flex:none;width:44px;height:44px;border:0;background:none;font-size:1.5rem;color:var(--star);border-radius:8px}
+.fav:hover{background:var(--bg-sub)}
+#qlinks{margin-top:12px}
+.combo-btn{width:100%;min-height:44px;margin-top:12px;border:1px solid var(--blue);border-radius:8px;background:var(--card);color:var(--blue);font-weight:700;font-size:.9375rem}
+.combo-btn:hover{background:var(--blue-50);text-decoration:underline}
+.combo:not(:empty){margin-top:12px;background:var(--blue-50);border-radius:8px;padding:12px 16px}
+.combo .sub{border-top:1px solid var(--divider);padding-top:8px;margin-top:8px}
+dl.legend{display:grid;grid-template-columns:auto 1fr;gap:2px 12px;margin-top:12px}
+dl.legend dt{font-weight:700}
+dl.legend dd{margin:0}
+</style>
+</head>
+<body>
+<header>
+  <h1>旬ごはん<small>旬の食材で献立さがし</small></h1>
+  <div class="month"><button id="prev" aria-label="前の月">‹</button><span id="mlabel" aria-live="polite"></span><button id="next" aria-label="次の月">›</button></div>
+</header>
+<main>
+  <section>
+    <label class="label" for="q">料理名・食材で検索</label>
+    <input id="q" type="search" placeholder="例：鶏肉、パスタ">
+    <div id="qlinks"></div>
+  </section>
+
+  <section>
+    <h2>今月の旬の食材</h2>
+    <p class="legend">タップすると、その食材を使う料理に絞り込みます。緑の太枠と「●」は旬の盛り（出回る量が多く安い時期）です。</p>
+    <div id="ings"></div>
+  </section>
+
+  <section>
+    <h2>条件で絞り込む</h2>
+    <div id="filters"></div>
+    <div class="cat">こだわり</div>
+    <div class="chips" id="opts">
+      <button class="chip" data-opt="easy" aria-pressed="false">かんたん</button>
+      <button class="chip" data-opt="thrifty" aria-pressed="false">節約×栄養</button>
+      <button class="chip" data-opt="fav" aria-pressed="false">お気に入り</button>
+    </div>
+    <dl class="legend">
+      <dt>かんたん</dt><dd>15分以内・主な材料4つ以下</dd>
+      <dt>節約×栄養</dt><dd>安い食材が中心で、たんぱく質と野菜がとれる</dd>
+    </dl>
+    <button id="random" class="btn-primary">おまかせで1品選ぶ</button>
+  </section>
+
+  <section>
+    <h2 id="count"></h2>
+    <div id="pick"></div>
+    <div id="list"></div>
+  </section>
+</main>
+<script>
+const ALL=[1,2,3,4,5,6,7,8,9,10,11,12];
+// [食材, 分類, 旬の月, 旬の盛りの月]  ponytail: 旬＝安いという目安。実際の価格は反映しない（チラシ連携が必要なら別途）
+const ING=[
+['キャベツ','野菜',[1,2,3,4,5,11,12],[3,4]],['白菜','野菜',[11,12,1,2],[12,1]],['大根','野菜',[11,12,1,2,3],[12,1]],
+['にんじん','野菜',[10,11,12,1,2,4,5],[11,12]],['玉ねぎ','野菜',[3,4,5,9,10],[4]],['じゃがいも','野菜',[4,5,6,9,10,11],[5,10]],
+['さつまいも','野菜',[9,10,11,12],[10]],['かぼちゃ','野菜',[7,8,9,10],[8,9]],['トマト','野菜',[6,7,8],[7]],
+['きゅうり','野菜',[6,7,8],[7]],['なす','野菜',[6,7,8,9],[8]],['ピーマン','野菜',[6,7,8,9],[7]],
+['ゴーヤ','野菜',[7,8],[7,8]],['オクラ','野菜',[7,8,9],[8]],['とうもろこし','野菜',[6,7,8],[7]],
+['ズッキーニ','野菜',[6,7,8],[7]],['みょうが','野菜',[7,8,9],[8]],['しょうが','野菜',[6,7,8,9,10],[8]],
+['レタス','野菜',[4,5,6,7,8,9],[5]],['アスパラガス','野菜',[4,5,6],[5]],['たけのこ','野菜',[4,5],[4]],
+['そら豆','野菜',[5,6],[5]],['菜の花','野菜',[2,3],[3]],['ほうれん草','野菜',[11,12,1,2],[12,1]],
+['小松菜','野菜',[12,1,2],[1]],['春菊','野菜',[11,12,1,2],[12]],['水菜','野菜',[12,1,2],[1]],
+['長ねぎ','野菜',[11,12,1,2],[12,1]],['ブロッコリー','野菜',[11,12,1,2,3],[12,1]],['カリフラワー','野菜',[11,12,1,2],[12]],
+['れんこん','野菜',[10,11,12,1,2],[11,12]],['ごぼう','野菜',[11,12,1],[11,12]],['里芋','野菜',[9,10,11,12],[10,11]],
+['長芋','野菜',[11,12,1,2,3],[12]],['きのこ類','野菜',[9,10,11],[10]],
+['鯛','魚介',[2,3,4],[3]],['あさり','魚介',[3,4,5],[4]],['しらす','魚介',[3,4,5,9,10],[4]],
+['かつお','魚介',[4,5,9,10],[5,9]],['あじ','魚介',[5,6,7,8],[6,7]],['いわし','魚介',[6,7,8,9,10],[6]],
+['さんま','魚介',[9,10],[10]],['鮭','魚介',[9,10,11],[10]],['さば','魚介',[10,11,12,1,2],[11]],
+['ぶり','魚介',[12,1,2],[1]],['たら','魚介',[12,1,2],[1]],['かき','魚介',[11,12,1,2,3],[1,2]],
+['鶏肉','通年',ALL,[]],['豚肉','通年',ALL,[]],['ひき肉','通年',ALL,[]],['卵','通年',ALL,[]],['豆腐','通年',ALL,[]],['もやし','通年',ALL,[]],
+];
+// [料理名, ジャンル, 種類, 目安分, 気分, 主な食材]
+const DISHES=[
+['肉じゃが','和','主菜',30,'あったか','じゃがいも,玉ねぎ,にんじん,豚肉'],
+['ぶり大根','和','主菜',40,'あったか','ぶり,大根,しょうが'],
+['ぶりの照り焼き','和','主菜',15,'こってり','ぶり'],
+['ぶりしゃぶ','和','主菜',20,'さっぱり,あったか','ぶり,水菜,長ねぎ'],
+['さばの味噌煮','和','主菜',25,'あったか','さば,しょうが,長ねぎ'],
+['さんまの塩焼き','和','主菜',20,'ヘルシー','さんま,大根'],
+['鮭のちゃんちゃん焼き','和','主菜',25,'','鮭,キャベツ,玉ねぎ,きのこ類'],
+['鮭ときのこのホイル焼き','和','主菜',20,'ヘルシー','鮭,きのこ類,玉ねぎ'],
+['あじフライ','和','主菜',30,'こってり','あじ,キャベツ,卵'],
+['あじの南蛮漬け','和','主菜',30,'さっぱり','あじ,玉ねぎ,にんじん,ピーマン'],
+['いわしの梅煮','和','主菜',30,'さっぱり','いわし,しょうが'],
+['かつおのたたき','和','主菜',10,'さっぱり','かつお,玉ねぎ,しょうが,みょうが'],
+['あさりの酒蒸し','和','副菜',10,'','あさり,長ねぎ'],
+['あさりの味噌汁','和','汁物',10,'あったか','あさり,長ねぎ'],
+['たらちり鍋','和','主菜',30,'あったか,ヘルシー','たら,白菜,春菊,長ねぎ,豆腐,きのこ類'],
+['寄せ鍋','和','主菜',30,'あったか','白菜,長ねぎ,春菊,豆腐,鶏肉,きのこ類,たら'],
+['白菜と豚肉のミルフィーユ鍋','和','主菜',25,'あったか','白菜,豚肉'],
+['牡蠣フライ','和','主菜',30,'こってり','かき,キャベツ,卵'],
+['牡蠣のバター醤油','和','主菜',10,'こってり','かき,ほうれん草'],
+['豚汁','和','汁物',30,'あったか','大根,にんじん,ごぼう,里芋,豚肉,長ねぎ,豆腐'],
+['けんちん汁','和','汁物',30,'あったか,ヘルシー','大根,にんじん,ごぼう,里芋,豆腐'],
+['筑前煮','和','主菜',40,'','れんこん,ごぼう,にんじん,鶏肉,きのこ類,里芋'],
+['きんぴらごぼう','和','副菜',15,'','ごぼう,にんじん'],
+['れんこんのきんぴら','和','副菜',10,'','れんこん'],
+['ふろふき大根','和','副菜',40,'あったか','大根'],
+['ほうれん草のおひたし','和','副菜',10,'ヘルシー','ほうれん草'],
+['ほうれん草の胡麻和え','和','副菜',10,'ヘルシー','ほうれん草'],
+['小松菜の煮びたし','和','副菜',10,'ヘルシー','小松菜'],
+['春菊の胡麻和え','和','副菜',10,'ヘルシー','春菊'],
+['水菜と大根のサラダ','和','副菜',5,'さっぱり,ヘルシー','水菜,大根'],
+['里芋の煮っころがし','和','副菜',30,'あったか','里芋'],
+['たけのこご飯','和','ご飯・麺',50,'','たけのこ,にんじん'],
+['若竹煮','和','副菜',30,'ヘルシー','たけのこ'],
+['菜の花のからし和え','和','副菜',10,'さっぱり','菜の花'],
+['そら豆の塩ゆで','和','副菜',10,'ヘルシー','そら豆'],
+['アスパラの肉巻き','和','主菜',15,'こってり','アスパラガス,豚肉'],
+['新じゃがの煮っころがし','和','副菜',25,'','じゃがいも'],
+['しらす丼','和','ご飯・麺',5,'さっぱり','しらす'],
+['鯛めし','和','ご飯・麺',50,'','鯛,しょうが'],
+['冷奴 薬味のせ','和','副菜',5,'さっぱり,ヘルシー','豆腐,みょうが,しょうが'],
+['なすの揚げびたし','和','副菜',20,'さっぱり','なす,しょうが'],
+['焼きなす','和','副菜',15,'さっぱり,ヘルシー','なす,しょうが'],
+['きゅうりの浅漬け','和','副菜',5,'さっぱり','きゅうり'],
+['ゴーヤチャンプルー','和','主菜',15,'','ゴーヤ,豆腐,卵,豚肉'],
+['オクラのおかか和え','和','副菜',5,'さっぱり,ヘルシー','オクラ'],
+['とうもろこしご飯','和','ご飯・麺',50,'','とうもろこし'],
+['冷やしそうめん','和','ご飯・麺',10,'さっぱり','みょうが,しょうが,きゅうり,卵'],
+['かぼちゃの煮物','和','副菜',25,'あったか','かぼちゃ'],
+['さつまいもご飯','和','ご飯・麺',50,'','さつまいも'],
+['大学芋','和','副菜',25,'こってり','さつまいも'],
+['きのこの炊き込みご飯','和','ご飯・麺',50,'','きのこ類,にんじん,鶏肉'],
+['おでん','和','主菜',60,'あったか','大根,卵,じゃがいも'],
+['親子丼','和','ご飯・麺',15,'','鶏肉,玉ねぎ,卵'],
+['豚の生姜焼き','和','主菜',15,'こってり','豚肉,玉ねぎ,キャベツ,しょうが'],
+['鶏の照り焼き','和','主菜',15,'こってり','鶏肉'],
+['長芋のステーキ','和','副菜',10,'','長芋'],
+['とろろご飯','和','ご飯・麺',10,'さっぱり','長芋'],
+['ポトフ','洋','主菜',40,'あったか,ヘルシー','キャベツ,じゃがいも,にんじん,玉ねぎ'],
+['クリームシチュー','洋','主菜',40,'あったか','じゃがいも,にんじん,玉ねぎ,ブロッコリー,鶏肉'],
+['白菜のクリーム煮','洋','主菜',20,'あったか','白菜,鶏肉'],
+['ロールキャベツ','洋','主菜',50,'あったか','キャベツ,ひき肉,玉ねぎ'],
+['ハンバーグ','洋','主菜',30,'こってり','ひき肉,玉ねぎ,卵'],
+['鮭のムニエル','洋','主菜',15,'','鮭'],
+['鯛のカルパッチョ','洋','副菜',10,'さっぱり','鯛,玉ねぎ'],
+['鯛のアクアパッツァ','洋','主菜',25,'ヘルシー','鯛,あさり,トマト'],
+['ラタトゥイユ','洋','副菜',30,'ヘルシー','なす,ズッキーニ,トマト,ピーマン,玉ねぎ'],
+['夏野菜カレー','洋','ご飯・麺',30,'','なす,かぼちゃ,ピーマン,トマト,オクラ,ひき肉'],
+['かぼちゃのポタージュ','洋','汁物',25,'あったか','かぼちゃ,玉ねぎ'],
+['新玉ねぎのまるごとスープ','洋','汁物',30,'あったか','玉ねぎ'],
+['ミネストローネ','洋','汁物',30,'ヘルシー','トマト,玉ねぎ,にんじん,キャベツ,じゃがいも'],
+['ジャーマンポテト','洋','副菜',15,'こってり','じゃがいも,玉ねぎ'],
+['ブロッコリーとカリフラワーのグラタン','洋','主菜',30,'こってり','ブロッコリー,カリフラワー,玉ねぎ'],
+['ほうれん草とベーコンのソテー','洋','副菜',10,'','ほうれん草'],
+['カプレーゼ','洋','副菜',5,'さっぱり','トマト'],
+['コールスロー','洋','副菜',10,'さっぱり','キャベツ,にんじん'],
+['アスパラとベーコンのパスタ','洋','ご飯・麺',20,'','アスパラガス'],
+['ボンゴレビアンコ','洋','ご飯・麺',20,'','あさり'],
+['きのこのクリームパスタ','洋','ご飯・麺',20,'こってり','きのこ類,玉ねぎ'],
+['トマトの冷製パスタ','洋','ご飯・麺',15,'さっぱり','トマト'],
+['麻婆豆腐','中','主菜',15,'こってり','豆腐,ひき肉,長ねぎ'],
+['麻婆なす','中','主菜',15,'こってり','なす,ひき肉,長ねぎ'],
+['青椒肉絲','中','主菜',15,'','ピーマン,豚肉,たけのこ'],
+['回鍋肉','中','主菜',15,'こってり','キャベツ,豚肉,ピーマン,長ねぎ'],
+['八宝菜','中','主菜',20,'','白菜,にんじん,きのこ類,豚肉'],
+['餃子','中','主菜',45,'','キャベツ,白菜,ひき肉,長ねぎ'],
+['酢豚','中','主菜',30,'こってり','豚肉,玉ねぎ,ピーマン,にんじん'],
+['肉野菜炒め','中','主菜',10,'','もやし,キャベツ,豚肉,にんじん'],
+['ブロッコリーと卵の炒め物','中','副菜',10,'','ブロッコリー,卵'],
+['中華風コーンスープ','中','汁物',15,'あったか','とうもろこし,卵'],
+['たたききゅうり','中','副菜',5,'さっぱり','きゅうり'],
+['レタスチャーハン','中','ご飯・麺',15,'','レタス,卵,長ねぎ'],
+['冷やし中華','中','ご飯・麺',20,'さっぱり','きゅうり,トマト,卵'],
+['ガパオライス','エスニック','ご飯・麺',15,'','ひき肉,ピーマン,玉ねぎ,卵'],
+['グリーンカレー','エスニック','ご飯・麺',25,'','なす,鶏肉,ピーマン'],
+['キーマカレー','エスニック','ご飯・麺',25,'','ひき肉,玉ねぎ,にんじん,トマト'],
+['鶏のフォー','エスニック','ご飯・麺',20,'さっぱり','鶏肉,もやし'],
+['ヤムウンセン（春雨サラダ）','エスニック','副菜',15,'さっぱり','きゅうり,トマト,玉ねぎ'],
+['ねぎチヂミ','エスニック','副菜',15,'','長ねぎ,卵'],
+['豚プルコギ','エスニック','主菜',15,'こってり','豚肉,玉ねぎ,にんじん,ピーマン'],
+['サムゲタン風スープ','エスニック','汁物',40,'あったか,ヘルシー','鶏肉,長ねぎ,しょうが'],
+['ビビンバ','エスニック','ご飯・麺',25,'','もやし,ほうれん草,にんじん,ひき肉,卵'],
+// --- 和 ---
+['鶏の唐揚げ','和','主菜',30,'こってり','鶏肉,しょうが'],
+['チキン南蛮','和','主菜',30,'こってり','鶏肉,卵,玉ねぎ'],
+['鶏むね肉のみぞれ煮','和','主菜',20,'さっぱり','鶏肉,大根'],
+['鶏と大根の煮物','和','主菜',40,'あったか','鶏肉,大根,しょうが'],
+['豚バラ大根','和','主菜',30,'あったか','豚肉,大根'],
+['豚しゃぶサラダ','和','主菜',15,'さっぱり,ヘルシー','豚肉,レタス,トマト,きゅうり'],
+['豚肉となすの味噌炒め','和','主菜',15,'こってり','豚肉,なす,ピーマン'],
+['とんかつ','和','主菜',30,'こってり','豚肉,キャベツ,卵'],
+['肉豆腐','和','主菜',20,'あったか','豆腐,豚肉,長ねぎ'],
+['揚げ出し豆腐','和','副菜',20,'あったか','豆腐,大根,しょうが'],
+['鶏つくね','和','主菜',20,'','ひき肉,長ねぎ,卵'],
+['ねぎま','和','主菜',20,'','鶏肉,長ねぎ'],
+['ねぎ塩豚','和','主菜',15,'','豚肉,長ねぎ'],
+['れんこんのはさみ焼き','和','主菜',25,'','れんこん,ひき肉'],
+['ピーマンの肉詰め','和','主菜',25,'','ピーマン,ひき肉,玉ねぎ'],
+['さつまいもと豚肉の甘辛炒め','和','主菜',20,'こってり','さつまいも,豚肉'],
+['お好み焼き','和','主菜',25,'こってり','キャベツ,長芋,豚肉,卵'],
+['春野菜の天ぷら','和','主菜',30,'','たけのこ,アスパラガス,菜の花,玉ねぎ'],
+['かき揚げ','和','主菜',25,'こってり','玉ねぎ,にんじん,とうもろこし'],
+['鮭の西京焼き','和','主菜',15,'','鮭'],
+['鮭の南蛮漬け','和','主菜',25,'さっぱり','鮭,玉ねぎ,にんじん,ピーマン'],
+['石狩鍋','和','主菜',30,'あったか','鮭,白菜,じゃがいも,長ねぎ,豆腐,キャベツ,きのこ類'],
+['さばの竜田揚げ','和','主菜',25,'こってり','さば,しょうが'],
+['焼きさば','和','主菜',15,'ヘルシー','さば,大根'],
+['いわしの蒲焼き','和','主菜',20,'こってり','いわし'],
+['あじのたたき','和','主菜',10,'さっぱり','あじ,しょうが,みょうが'],
+['あじの塩焼き','和','主菜',15,'ヘルシー','あじ,大根'],
+['かつおの竜田揚げ','和','主菜',25,'こってり','かつお,しょうが'],
+['鯛の煮付け','和','主菜',25,'','鯛,しょうが'],
+['たらのホイル焼き','和','主菜',20,'ヘルシー','たら,きのこ類,玉ねぎ'],
+['たらの煮付け','和','主菜',20,'あったか','たら,しょうが'],
+['牡蠣の土手鍋','和','主菜',30,'あったか','かき,白菜,春菊,長ねぎ,豆腐'],
+['湯豆腐','和','主菜',15,'あったか,ヘルシー','豆腐,長ねぎ,春菊'],
+['豚すき焼き','和','主菜',30,'あったか','豚肉,長ねぎ,白菜,春菊,豆腐,卵,きのこ類'],
+['常夜鍋','和','主菜',20,'あったか','豚肉,ほうれん草'],
+['水炊き','和','主菜',40,'あったか,ヘルシー','鶏肉,白菜,長ねぎ,春菊,豆腐,きのこ類'],
+['鶏団子鍋','和','主菜',30,'あったか','ひき肉,白菜,長ねぎ,水菜'],
+['はりはり鍋','和','主菜',20,'あったか','水菜,豚肉'],
+['いわしのつみれ汁','和','汁物',30,'あったか','いわし,長ねぎ,しょうが,大根'],
+['鯛の潮汁','和','汁物',20,'あったか','鯛'],
+['芋煮','和','汁物',40,'あったか','里芋,豚肉,長ねぎ,きのこ類,ごぼう'],
+['里芋の味噌汁','和','汁物',15,'あったか','里芋,長ねぎ'],
+['きのこの味噌汁','和','汁物',10,'あったか','きのこ類,豆腐'],
+['大根の味噌汁','和','汁物',10,'あったか','大根'],
+['白菜の味噌汁','和','汁物',10,'あったか','白菜,豆腐'],
+['豚丼','和','ご飯・麺',15,'こってり','豚肉,玉ねぎ'],
+['カツ丼','和','ご飯・麺',30,'こってり','豚肉,玉ねぎ,卵'],
+['鶏そぼろ丼','和','ご飯・麺',15,'','ひき肉,卵'],
+['さんまの蒲焼き丼','和','ご飯・麺',20,'こってり','さんま'],
+['さんまの炊き込みご飯','和','ご飯・麺',50,'','さんま,しょうが'],
+['牡蠣ご飯','和','ご飯・麺',50,'','かき,しょうが'],
+['あさりの炊き込みご飯','和','ご飯・麺',50,'','あさり,しょうが'],
+['鶏ごぼうの炊き込みご飯','和','ご飯・麺',50,'','鶏肉,ごぼう,にんじん'],
+['冷や汁','和','ご飯・麺',15,'さっぱり','きゅうり,みょうが,豆腐,あじ'],
+['ネバネバ丼','和','ご飯・麺',10,'さっぱり,ヘルシー','オクラ,長芋'],
+['焼きそば','和','ご飯・麺',15,'','キャベツ,もやし,豚肉,にんじん'],
+['焼うどん','和','ご飯・麺',15,'','キャベツ,豚肉,玉ねぎ,にんじん'],
+['鍋焼きうどん','和','ご飯・麺',20,'あったか','鶏肉,長ねぎ,卵,きのこ類,春菊'],
+['肉うどん','和','ご飯・麺',15,'あったか','豚肉,長ねぎ'],
+['冷やし豚しゃぶうどん','和','ご飯・麺',15,'さっぱり','豚肉,トマト,きゅうり,みょうが'],
+['にゅうめん','和','ご飯・麺',10,'あったか','長ねぎ,卵'],
+['卵焼き','和','副菜',10,'','卵'],
+['茶碗蒸し','和','副菜',30,'あったか','卵,きのこ類,鶏肉'],
+['しらすおろし','和','副菜',5,'さっぱり,ヘルシー','しらす,大根'],
+['しらすの卵焼き','和','副菜',10,'','しらす,卵'],
+['かぼちゃのそぼろ煮','和','副菜',25,'あったか','かぼちゃ,ひき肉'],
+['大根のそぼろ煮','和','副菜',25,'あったか','大根,ひき肉,しょうが'],
+['大根ステーキ','和','副菜',20,'','大根'],
+['菜の花の天ぷら','和','副菜',15,'','菜の花'],
+['夏野菜の揚げびたし','和','副菜',25,'さっぱり','なす,かぼちゃ,ピーマン,オクラ,ズッキーニ'],
+['なすの田楽','和','副菜',20,'こってり','なす'],
+['なすの煮びたし','和','副菜',20,'さっぱり','なす,しょうが'],
+['無限ピーマン','和','副菜',5,'','ピーマン'],
+['ピーマンとじゃこの炒め','和','副菜',10,'','ピーマン,しらす'],
+['きゅうりの酢の物','和','副菜',5,'さっぱり,ヘルシー','きゅうり,みょうが'],
+['ゴーヤのおかか和え','和','副菜',10,'さっぱり','ゴーヤ'],
+['さつまいものレモン煮','和','副菜',20,'さっぱり','さつまいも'],
+['きのこのバター醤油炒め','和','副菜',10,'','きのこ類'],
+['白菜の浅漬け','和','副菜',5,'さっぱり','白菜'],
+['白菜とツナのサラダ','和','副菜',5,'さっぱり','白菜'],
+['春菊のサラダ','和','副菜',5,'さっぱり,ヘルシー','春菊'],
+['ブロッコリーのおかか和え','和','副菜',5,'ヘルシー','ブロッコリー'],
+['れんこんの甘酢漬け','和','副菜',10,'さっぱり','れんこん'],
+['ごぼうサラダ','和','副菜',15,'','ごぼう,にんじん'],
+['たたきごぼう','和','副菜',15,'','ごぼう'],
+['長芋の梅和え','和','副菜',5,'さっぱり','長芋'],
+['アスパラの胡麻和え','和','副菜',10,'ヘルシー','アスパラガス'],
+['新玉ねぎのサラダ','和','副菜',5,'さっぱり','玉ねぎ'],
+// --- 洋 ---
+['カレーライス','洋','ご飯・麺',40,'','鶏肉,玉ねぎ,にんじん,じゃがいも'],
+['チキンソテー','洋','主菜',20,'','鶏肉'],
+['チキンのトマト煮','洋','主菜',30,'あったか','鶏肉,トマト,玉ねぎ,なす'],
+['キャベツと豚肉の蒸し煮','洋','主菜',20,'あったか,ヘルシー','キャベツ,豚肉'],
+['コロッケ','洋','主菜',45,'こってり','じゃがいも,ひき肉,玉ねぎ,卵'],
+['なすのミートグラタン','洋','主菜',30,'こってり','なす,ひき肉,トマト'],
+['かぼちゃのグラタン','洋','主菜',30,'こってり','かぼちゃ,玉ねぎ'],
+['ほうれん草のキッシュ','洋','主菜',40,'','ほうれん草,卵,玉ねぎ'],
+['鮭のクリーム煮','洋','主菜',20,'あったか','鮭,玉ねぎ,きのこ類,ほうれん草'],
+['たらのムニエル','洋','主菜',15,'','たら'],
+['牡蠣のアヒージョ','洋','主菜',15,'こってり','かき,きのこ類'],
+['いわしのトマト煮','洋','主菜',25,'','いわし,トマト,玉ねぎ'],
+['さばのトマト煮','洋','主菜',25,'','さば,玉ねぎ'],
+['あじのマリネ','洋','副菜',15,'さっぱり','あじ,玉ねぎ,トマト'],
+['かつおのカルパッチョ','洋','副菜',10,'さっぱり','かつお,玉ねぎ'],
+['ポテトサラダ','洋','副菜',20,'','じゃがいも,にんじん,きゅうり,卵,玉ねぎ'],
+['フライドポテト','洋','副菜',20,'こってり','じゃがいも'],
+['かぼちゃサラダ','洋','副菜',15,'','かぼちゃ,玉ねぎ'],
+['ズッキーニのグリル','洋','副菜',10,'ヘルシー','ズッキーニ'],
+['カリフラワーのフリット','洋','副菜',20,'','カリフラワー'],
+['れんこんのガーリックソテー','洋','副菜',10,'','れんこん'],
+['クラムチャウダー','洋','汁物',30,'あったか','あさり,じゃがいも,玉ねぎ,にんじん'],
+['オニオングラタンスープ','洋','汁物',40,'あったか','玉ねぎ'],
+['コーンポタージュ','洋','汁物',20,'あったか','とうもろこし,玉ねぎ'],
+['ビシソワーズ','洋','汁物',30,'さっぱり','じゃがいも,玉ねぎ'],
+['さつまいものポタージュ','洋','汁物',25,'あったか','さつまいも,玉ねぎ'],
+['ガスパチョ','洋','汁物',10,'さっぱり,ヘルシー','トマト,きゅうり,玉ねぎ,ピーマン'],
+['オムライス','洋','ご飯・麺',20,'','卵,鶏肉,玉ねぎ'],
+['ナポリタン','洋','ご飯・麺',15,'こってり','玉ねぎ,ピーマン'],
+['ミートソーススパゲティ','洋','ご飯・麺',30,'','ひき肉,玉ねぎ,にんじん,トマト'],
+['春キャベツのペペロンチーノ','洋','ご飯・麺',15,'','キャベツ'],
+['菜の花とあさりのパスタ','洋','ご飯・麺',20,'','菜の花,あさり'],
+['ブロッコリーのペペロンチーノ','洋','ご飯・麺',15,'','ブロッコリー'],
+['きのこのリゾット','洋','ご飯・麺',25,'あったか','きのこ類,玉ねぎ'],
+// --- 中 ---
+['油淋鶏','中','主菜',25,'こってり','鶏肉,長ねぎ,しょうが'],
+['棒棒鶏','中','主菜',20,'さっぱり','鶏肉,きゅうり,トマト'],
+['白菜と豚肉のうま煮','中','主菜',20,'あったか','白菜,豚肉,にんじん'],
+['小松菜と豚肉の炒め物','中','主菜',10,'','小松菜,豚肉'],
+['春巻き','中','主菜',40,'こってり','ひき肉,たけのこ,きのこ類,にんじん'],
+['シュウマイ','中','主菜',40,'','ひき肉,玉ねぎ'],
+['ほうれん草と卵の炒め物','中','副菜',10,'','ほうれん草,卵'],
+['トマトと卵の炒め物','中','副菜',10,'','トマト,卵'],
+['酸辣湯','中','汁物',15,'あったか','豆腐,卵,きのこ類'],
+['中華丼','中','ご飯・麺',20,'あったか','白菜,にんじん,豚肉,きのこ類'],
+['天津飯','中','ご飯・麺',15,'','卵,長ねぎ'],
+['担々麺','中','ご飯・麺',20,'こってり','ひき肉,もやし,小松菜,長ねぎ'],
+// --- エスニック ---
+['豚キムチ','エスニック','主菜',10,'こってり','豚肉,もやし,長ねぎ'],
+['キムチ鍋','エスニック','主菜',25,'あったか','豚肉,白菜,豆腐,長ねぎ,もやし'],
+['タッカルビ','エスニック','主菜',25,'こってり','鶏肉,キャベツ,さつまいも,玉ねぎ'],
+['タンドリーチキン','エスニック','主菜',20,'','鶏肉'],
+['チャプチェ','エスニック','副菜',20,'','豚肉,ピーマン,にんじん,玉ねぎ'],
+['生春巻き','エスニック','副菜',20,'さっぱり,ヘルシー','レタス,にんじん,きゅうり'],
+['もやしのナムル','エスニック','副菜',5,'ヘルシー','もやし'],
+['小松菜のナムル','エスニック','副菜',5,'ヘルシー','小松菜'],
+['スンドゥブチゲ','エスニック','汁物',20,'あったか','豆腐,あさり,卵,長ねぎ'],
+['タコライス','エスニック','ご飯・麺',15,'','ひき肉,トマト,レタス'],
+['ナシゴレン','エスニック','ご飯・麺',15,'','卵,鶏肉,玉ねぎ'],
+['カオマンガイ','エスニック','ご飯・麺',50,'','鶏肉,しょうが,きゅうり'],
+['サバカレー','エスニック','ご飯・麺',25,'','さば,玉ねぎ,トマト'],
+['パッタイ','エスニック','ご飯・麺',20,'','もやし,卵,豚肉,長ねぎ'],
+].map(([n,g,k,t,m,i])=>({n,g,k,t,m:m?m.split(','):[],i:i.split(',')}));
+
+const SITES=[
+['クックパッド',q=>'https://cookpad.com/jp/search/'+encodeURIComponent(q)],
+['クラシル',q=>'https://www.kurashiru.com/search?query='+encodeURIComponent(q)],
+['楽天レシピ',q=>'https://recipe.rakuten.co.jp/search/'+encodeURIComponent(q)+'/'],
+['DELISH KITCHEN',q=>'https://delishkitchen.tv/search?q='+encodeURIComponent(q)],
+];
+const FILTERS=[['g','ジャンル',['和','洋','中','エスニック']],['k','種類',['主菜','副菜','汁物','ご飯・麺']],['t','時間',[10,15,30]],['m','気分',['さっぱり','こってり','あったか','ヘルシー']]];
+
+const $=s=>document.querySelector(s);
+const IM=Object.fromEntries(ING.map(x=>[x[0],x]));
+const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+let month=new Date().getMonth()+1;
+const sel=new Set(), f={g:null,k:null,t:null,m:null}, opt={easy:false,thrifty:false,fav:false};
+let favs=[];
+try{favs=JSON.parse(localStorage.getItem('favs'))||[]}catch(e){}
+const saveFavs=()=>{try{localStorage.setItem('favs',JSON.stringify(favs))}catch(e){}};
+
+// 3=旬の盛り 2=旬 1=いつも安い 0=旬でない/対象外
+function status(name){const x=IM[name];if(!x)return 0;if(x[1]==='通年')return 1;if(x[3].includes(month))return 3;if(x[2].includes(month))return 2;return 0}
+const score=d=>d.i.reduce((s,n)=>{const v=status(n);return s+(v===1?.5:v)},0);
+// かんたん＝15分以内かつ主な材料4つ以下
+const isEasy=d=>d.t<=15&&d.i.length<=4;
+
+// 価格の目安 1=安い 2=普通 3=高め。旬の盛りは1段安く、旬以外は1段高く。ponytail: 店頭価格ではなく一般的な目安
+const P2=new Set('トマト,ほうれん草,春菊,ブロッコリー,カリフラワー,れんこん,ごぼう,里芋,長芋,レタス,ズッキーニ,ゴーヤ,オクラ,とうもろこし,そら豆,菜の花,かぼちゃ,あじ,さんま,鮭,しらす,かつお,あさり,たら,ぶり,豚肉'.split(','));
+const P3=new Set('アスパラガス,たけのこ,鯛,かき'.split(','));
+const COND=new Set(['しょうが','みょうが']); // 薬味は価格・野菜の数に入れない
+const PROTEIN=new Set(['鶏肉','豚肉','ひき肉','卵','豆腐']);
+function price(n){const b=P3.has(n)?3:P2.has(n)?2:1,s=status(n);return s===3?Math.max(1,b-1):s>=1?b:Math.min(3,b+1)}
+const cost=d=>{const xs=d.i.filter(n=>!COND.has(n));return xs.length?xs.reduce((s,n)=>s+price(n),0)/xs.length:1};
+const lv=c=>c<=1.5?1:c<=2.2?2:3;
+const isVeg=n=>IM[n]&&(IM[n][1]==='野菜'||n==='もやし')&&!COND.has(n);
+const nutri=d=>({p:d.i.some(n=>PROTEIN.has(n)||IM[n]?.[1]==='魚介'),v:d.i.filter(isVeg).length});
+function isThrifty(d){const u=nutri(d);return lv(cost(d))===1&&(['主菜','ご飯・麺'].includes(d.k)?u.p&&u.v>=2:u.v>=1)}
+
+// 組み合わせ：主菜なら副菜＋汁物、副菜なら主菜＋汁物…のように一汁二菜（麺・丼は一汁一菜＋副菜）を作る
+const SLOTS={'主菜':['副菜','汁物'],'ご飯・麺':['副菜','汁物'],'副菜':['主菜','汁物'],'汁物':['主菜','副菜']};
+const GEN={'和':['和'],'洋':['洋'],'中':['中','和'],'エスニック':['エスニック','中']};
+const DM=Object.fromEntries(DISHES.map(d=>[d.n,d]));
+function pairScore(d,set){
+  const setVeg=new Set(set.flatMap(x=>x.i.filter(isVeg))), setPro=new Set(set.flatMap(x=>x.i.filter(n=>!isVeg(n)&&!COND.has(n))));
+  const heavy=set.some(x=>x.m.includes('こってり'));
+  let s=score(d)+(d.g===set[0].g?1:0);
+  const shared=d.i.filter(n=>setVeg.has(n)).length;
+  s+=shared===1?1:shared>=2?-1.5*(shared-1):0;                // 野菜1つ共通なら使い切れる、重なりすぎは単調  s+=0.5*d.i.filter(n=>isVeg(n)&&!setVeg.has(n)).length;      // 野菜の種類が増える
+  if(d.i.some(n=>setPro.has(n)))s-=2;                         // 同じ肉・魚は避ける
+  if(heavy&&d.m.some(m=>m==='さっぱり'||m==='ヘルシー'))s+=2;
+  if(heavy&&d.m.includes('こってり'))s-=2;
+  if(!set.some(x=>nutri(x).p)&&nutri(d).p)s+=2;               // たんぱく質を補う
+  return s-(lv(cost(d))-1);
+}
+// 鍋・煮込みなど汁気の多い主菜には汁物を合わせない
+const soupy=d=>/鍋|ポトフ|おでん|シチュー|クリーム煮|ちり|水炊き|湯豆腐|すき焼き|チゲ/.test(d.n);
+function combo(main,shuffle){
+  const picked=[];
+  for(const k of soupy(main)?['副菜']:SLOTS[main.k]){
+    if(k==='汁物'&&picked.some(soupy))continue;
+    const ok=d=>d.k===k&&d!==main&&!picked.includes(d)&&!(main.k==='汁物'&&soupy(d))&&(!opt.thrifty||lv(cost(d))===1)&&(!opt.easy||isEasy(d));
+    const fresh=d=>![main,...picked].some(x=>x.i.includes(d.i[0])); // 主役の食材がかぶらない
+    const gen=d=>GEN[main.g].includes(d.g);
+    let c=DISHES.filter(d=>ok(d)&&gen(d)&&fresh(d));
+    if(!c.length)c=DISHES.filter(d=>ok(d)&&fresh(d));
+    if(!c.length)c=DISHES.filter(ok);
+    const pool=c.map(d=>[d,pairScore(d,[main,...picked])]).sort((a,b)=>b[1]-a[1]).slice(0,5).map(x=>x[0]);
+    if(pool.length)picked.push(shuffle?pool[Math.floor(Math.random()*pool.length)]:pool[0]);
+  }
+  return picked;
+}
+function renderCombo(btn){
+  const main=DM[btn.dataset.combo],box=btn.closest('.card').querySelector('.combo');
+  const ps=combo(main,box.innerHTML!==''),all=[main,...ps];
+  const veg=new Set(all.flatMap(d=>d.i.filter(isVeg)));
+  const avg=all.reduce((s,d)=>s+cost(d),0)/all.length;
+  box.innerHTML=`<div><b>献立</b>：${all.map(d=>d.n).join(' ＋ ')}</div>
+  <div class="meta">価格 ${'¥'.repeat(lv(avg))}・野菜${veg.size}種${all.some(d=>nutri(d).p)?'・たんぱく質あり':''}</div>`+
+  ps.map(d=>`<div class="sub"><b>${d.k}</b>　${d.n} <span class="meta">${'¥'.repeat(lv(cost(d)))}・約${d.t}分</span><div class="links">${links(d.n)}</div></div>`).join('');
+  btn.textContent='別の組み合わせを見る';
+}
+const links=q=>{if(opt.easy)q+=' 簡単';return SITES.map(([s,u])=>`<a href="${u(q)}" target="_blank" rel="noopener">${s}</a>`).join('')};
+
+function card(d,cls=''){
+  const tags=d.i.map(n=>{const s=status(n);return `<span class="tag ${s==3?'peak':s==2?'season':''}">${n}</span>`}).join('');
+  const u=nutri(d),fav=favs.includes(d.n);
+  const badges=[isThrifty(d)&&'節約×栄養',isEasy(d)&&'かんたん'].filter(Boolean).map(b=>`<span class="badge">${b}</span>`).join('')+
+    [`価格 ${'¥'.repeat(lv(cost(d)))}`,u.p&&'たんぱく質',u.v&&`野菜${u.v}種`].filter(Boolean).map(b=>`<span class="badge plain">${b}</span>`).join('');
+  return `<article class="card ${cls}"><h3>${d.n}<button class="fav" data-fav="${d.n}" aria-pressed="${fav}" aria-label="お気に入り">${fav?'★':'☆'}</button></h3>
+  <div class="meta">${d.g}・${d.k}・約${d.t}分${d.m.length?'・'+d.m.join('・'):''}</div>
+  <div class="badges">${badges}</div><div class="tags">${tags}</div><div class="links">${links(d.n)}</div>
+  <button class="combo-btn" data-combo="${d.n}">合わせる料理を提案</button><div class="combo"></div></article>`;
+}
+
+function filtered(){
+  const q=$('#q').value.trim();
+  const hit=d=>d.i.filter(x=>sel.has(x)).length;
+  return DISHES.filter(d=>(!f.g||d.g===f.g)&&(!f.k||d.k===f.k)&&(!f.t||d.t<=f.t)&&(!f.m||d.m.includes(f.m))
+    &&(!opt.fav||favs.includes(d.n))&&(!opt.easy||isEasy(d))&&(!opt.thrifty||isThrifty(d))&&(!q||d.n.includes(q)||d.i.some(x=>x.includes(q)))&&(!sel.size||hit(d)>0))
+    .sort((a,b)=>hit(b)-hit(a)||score(b)-score(a));
+}
+
+function renderIngs(){
+  const group=(cat,label)=>{
+    const xs=ING.filter(x=>x[1]===cat&&status(x[0])>=1).sort((a,b)=>status(b[0])-status(a[0]));
+    if(!xs.length)return '';
+    return `<div class="cat">${label}</div><div class="chips">${xs.map(x=>`<button class="chip ${status(x[0])==3?'peak':''} ${sel.has(x[0])?'on':''}" data-ing="${x[0]}" aria-pressed="${sel.has(x[0])}">${x[0]}</button>`).join('')}</div>`;
+  };
+  $('#ings').innerHTML=group('野菜','野菜')+group('魚介','魚介')+group('通年','いつも安い定番');
+}
+
+function renderFilters(){
+  $('#filters').innerHTML=FILTERS.map(([key,label,opts])=>`<div class="cat">${label}</div><div class="chips">${
+    opts.map(o=>`<button class="chip ${f[key]===o?'on':''}" data-f="${key}" data-v="${o}" aria-pressed="${f[key]===o}">${key==='t'?o+'分以内':o}</button>`).join('')}</div>`).join('');
+}
+
+function renderList(){
+  const q=[$('#q').value.trim(),...sel].filter(Boolean).join(' ');
+  $('#qlinks').innerHTML=q?`<div class="meta">「${esc(q)}」でレシピを検索</div><div class="links">${links(q)}</div>`:'';
+  const L=filtered();
+  $('#count').textContent=`料理一覧（${month}月のおすすめ順・${L.length}品）`;
+  $('#list').innerHTML=L.map(d=>card(d)).join('');
+}
+
+function render(){$('#mlabel').textContent=month+'月';renderIngs();renderFilters();renderList()}
+
+document.addEventListener('click',e=>{
+  const t=e.target.closest('button');if(!t)return;
+  if(t.dataset.ing){const n=t.dataset.ing;sel.has(n)?sel.delete(n):sel.add(n);renderIngs();renderList()}
+  else if(t.dataset.f){const k=t.dataset.f,v=k==='t'?+t.dataset.v:t.dataset.v;f[k]=f[k]===v?null:v;renderFilters();renderList()}
+  else if(t.dataset.combo)renderCombo(t);
+  else if(t.dataset.opt){const k=t.dataset.opt;opt[k]=!opt[k];t.classList.toggle('on',opt[k]);t.setAttribute('aria-pressed',opt[k]);renderList()}
+  else if(t.dataset.fav){const n=t.dataset.fav;favs=favs.includes(n)?favs.filter(x=>x!==n):[...favs,n];saveFavs();
+    document.querySelectorAll(`[data-fav="${n}"]`).forEach(b=>{b.textContent=favs.includes(n)?'★':'☆';b.setAttribute('aria-pressed',favs.includes(n))})}
+});
+$('#prev').onclick=()=>{month=month===1?12:month-1;sel.clear();$('#pick').innerHTML='';render()};
+$('#next').onclick=()=>{month=month===12?1:month+1;sel.clear();$('#pick').innerHTML='';render()};
+$('#q').oninput=renderList;
+$('#random').onclick=()=>{
+  const top=filtered().slice(0,15);
+  $('#pick').innerHTML=top.length?card(top[Math.floor(Math.random()*top.length)],'pick'):'<div class="meta">条件に合う料理がありません</div>';
+  $('#pick').scrollIntoView({behavior:'smooth',block:'center'});
+};
+render();
+</script>
+</body>
+</html>
